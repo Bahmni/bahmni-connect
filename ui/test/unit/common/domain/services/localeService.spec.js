@@ -19,10 +19,17 @@ describe('localeService', function () {
         });
     });
 
-    it('should fetch allowed list of locales', function(done){
-        _$http.get.and.callFake(function(param) {
-            return specUtil.respondWith({"data": localesList});
+    var respondWithSettings = function () {
+        _$http.get.and.callFake(function() {
+            return specUtil.respondWith({"data": [
+                {property: 'locale.allowed.list', value: localesList},
+                {property: 'default_locale', value: defaultLocale}
+            ]});
         });
+    };
+
+    it('should fetch allowed list of locales', function(done){
+        respondWithSettings();
 
         localeService.allowedLocalesList().then(function (response) {
             expect(response.data).toEqual(localesList);
@@ -31,9 +38,7 @@ describe('localeService', function () {
     });
 
     it('should fetch default locale', function(done){
-        _$http.get.and.callFake(function(param) {
-            return specUtil.respondWith({"data": defaultLocale});
-        });
+        respondWithSettings();
 
         localeService.defaultLocale().then(function (response) {
             expect(response.data).toEqual(defaultLocale);

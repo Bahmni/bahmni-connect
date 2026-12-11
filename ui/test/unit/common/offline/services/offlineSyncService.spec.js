@@ -1256,8 +1256,8 @@ describe('OfflineSyncService', function () {
             spyOn(eventLogService, 'getEventCategoriesToBeSynced').and.callFake(function () {
                 return specUtil.simplePromise({data: ["patient", "encounter"]});
             });
-            httpBackend.whenGET(Bahmni.Common.Constants.globalPropertyUrl + "?property=allowMultipleLoginLocation")
-                .respond(false);
+            httpBackend.whenGET(Bahmni.Common.Constants.appSettingsUrl + "?module=commons")
+                .respond([{property: 'allowMultipleLoginLocation', value: false}]);
             offlineSyncService.sync();
             $rootScope.$digest();
             httpBackend.flush();
@@ -1339,8 +1339,8 @@ describe('OfflineSyncService', function () {
             spyOn(eventLogService, 'getEventCategoriesToBeSynced').and.callFake(function () {
                 return specUtil.simplePromise({data: ["patient", "encounter"]});
             });
-            httpBackend.whenGET(Bahmni.Common.Constants.globalPropertyUrl + "?property=allowMultipleLoginLocation")
-                .respond(true);
+            httpBackend.whenGET(Bahmni.Common.Constants.appSettingsUrl + "?module=commons")
+                .respond([{property: 'allowMultipleLoginLocation', value: true}]);
             httpBackend.whenGET(Bahmni.Common.Constants.baseUrl + "dbNameCondition/dbNameCondition.json")
                 .respond(dbNameCondition);
             offlineSyncService.sync();
@@ -1423,8 +1423,8 @@ describe('OfflineSyncService', function () {
             spyOn(eventLogService, 'getEventCategoriesToBeSynced').and.callFake(function () {
                 return specUtil.simplePromise({data: ["patient", "encounter"]});
             });
-            httpBackend.whenGET(Bahmni.Common.Constants.globalPropertyUrl + "?property=allowMultipleLoginLocation")
-                .respond(true);
+            httpBackend.whenGET(Bahmni.Common.Constants.appSettingsUrl + "?module=commons")
+                .respond([{property: 'allowMultipleLoginLocation', value: true}]);
             httpBackend.whenGET(Bahmni.Common.Constants.baseUrl + "dbNameCondition/dbNameCondition.json")
                 .respond(500, "File not found");
             offlineSyncService.sync();
