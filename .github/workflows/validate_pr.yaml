@@ -14,7 +14,15 @@ jobs:
       uses: actions/setup-node@v1
     - name: Install yarn
       run: npm install -g yarn
+    # compass 1.0.3 (the latest release) calls File.exists?, which was removed
+    # in Ruby 3.2. Pin Ruby to a version that still provides it so the SCSS
+    # build keeps working on ubuntu-latest.
+    - name: Setup Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.1'
+        bundler-cache: false
     - name: Install compass
-      run: sudo gem install compass
+      run: gem install compass
     - name: Build UI Package
       run: cd ui && scripts/package.sh
