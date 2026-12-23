@@ -112,8 +112,9 @@ angular.module('bahmni.common.offline')
                 var categoryPromise = eventLogService.getEventCategoriesToBeSynced().then(function (results) {
                     offlineService.setItem("eventLogCategories", results.data);
                 });
-                var url = Bahmni.Common.Constants.globalPropertyUrl + "?property=allowMultipleLoginLocation";
-                var multiDbConfigPromise = $http.get(url).then(function (res) {
+                var multiDbConfigPromise = Bahmni.Common.Util.AppSetting.get($http, 'allowMultipleLoginLocation', 'commons', {
+                    parseJson: false
+                }).then(function (res) {
                     offlineService.setItem("allowMultipleLoginLocation", res.data);
                     if (res.data) {
                         return getDbNameCondition();

@@ -115,8 +115,8 @@ describe('configurationService', function () {
 
     it('should fetch genderMap from backend', function () {
         configurationservice.getConfigurations(['genderMap'])
-        expect(_$http.get.calls.mostRecent().args[0]).toEqual(Bahmni.Common.Constants.globalPropertyUrl);
-        expect(_$http.get.calls.mostRecent().args[1].params.property).toEqual("mrs.genders");
+        expect(_$http.get.calls.mostRecent().args[0]).toEqual(Bahmni.Common.Constants.appSettingsUrl);
+        expect(_$http.get.calls.mostRecent().args[1].params.module).toEqual("commons");
     });
 
     it('should fetch loginLocationToVisitTypeMapping from backend', function () {

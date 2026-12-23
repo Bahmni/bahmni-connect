@@ -130,8 +130,9 @@ angular.module('bahmni.offline', ['ui.router', 'httpErrorInterceptor', 'bahmni.c
                             var syncStatus = offlineService.getItem("initialSyncStatus");
                             var promise;
                             if (!(syncStatus instanceof Object)) {
-                                var url = Bahmni.Common.Constants.globalPropertyUrl + "?property=allowMultipleLoginLocation";
-                                promise = $http.get(url).then(function (res) {
+                                promise = Bahmni.Common.Util.AppSetting.get($http, 'allowMultipleLoginLocation', 'commons', {
+                                    parseJson: false
+                                }).then(function (res) {
                                     offlineService.setItem("allowMultipleLoginLocation", res.data);
                                 });
                             }

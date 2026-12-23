@@ -80,14 +80,8 @@ angular.module('bahmni.common.domain')
         };
 
         configurationFunctions.defaultEncounterType = function () {
-            return $http.get(Bahmni.Common.Constants.globalPropertyUrl, {
-                params: {
-                    property: 'bahmni.encounterType.default'
-                },
-                withCredentials: true,
-                transformResponse: [function (data) {
-                    return data;
-                }]
+            return Bahmni.Common.Util.AppSetting.get($http, 'bahmni.encounterType.default', 'core', {
+                parseJson: false
             });
         };
 
@@ -125,23 +119,11 @@ angular.module('bahmni.common.domain')
         };
 
         configurationFunctions.genderMap = function () {
-            return $http.get(Bahmni.Common.Constants.globalPropertyUrl, {
-                method: "GET",
-                params: {
-                    property: 'mrs.genders'
-                },
-                withCredentials: true
-            });
+            return Bahmni.Common.Util.AppSetting.get($http, 'mrs.genders', 'commons');
         };
 
         configurationFunctions.relationshipTypeMap = function () {
-            return $http.get(Bahmni.Common.Constants.globalPropertyUrl, {
-                method: "GET",
-                params: {
-                    property: 'bahmni.relationshipTypeMap'
-                },
-                withCredentials: true
-            });
+            return Bahmni.Common.Util.AppSetting.get($http, 'bahmni.relationshipTypeMap', 'core');
         };
 
         configurationFunctions.relationshipTypeConfig = function () {

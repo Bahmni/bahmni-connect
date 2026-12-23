@@ -9,6 +9,7 @@ Bahmni.Common = Bahmni.Common || {};
     var RESTWS = hostUrl + "/openmrs/ws/rest";
     var RESTWS_V1 = hostUrl + "/openmrs/ws/rest/v1";
     var BAHMNI_CORE = RESTWS_V1 + "/bahmnicore";
+    var BAHMNI_COMMONS = RESTWS_V1 + "/bahmni";
     var EMRAPI = RESTWS + "/emrapi";
     var BACTERIOLOGY = RESTWS_V1;
     var BASE_URL = hostUrl + "/bahmni_config/openmrs/apps/";
@@ -49,17 +50,21 @@ Bahmni.Common = Bahmni.Common || {};
         "setMembers:(uuid,name,names,conceptClass," +
         "setMembers:(uuid,name,names,conceptClass))))";
 
+    // Global properties are no longer cached through the deprecated SQL
+    // global-property endpoint; they are read from the module-scoped
+    // /bahmni/app/setting API. The `property` query parameter tells the offline
+    // reference-data initializer which entry to extract from the module list.
     var unAuthenticatedReferenceDataMap = {
         "/openmrs/ws/rest/v1/location?tags=Login+Location&s=byTags&v=default": "LoginLocations",
-        "/openmrs/ws/rest/v1/bahmnicore/sql/globalproperty?property=locale.allowed.list": "LocaleList"
+        "/openmrs/ws/rest/v1/bahmni/app/setting?module=commons&property=locale.allowed.list": "LocaleList"
     };
 
     var authenticatedReferenceDataMap = {
         "/openmrs/ws/rest/v1/idgen/identifiertype": "IdentifierTypes",
         "/openmrs/module/addresshierarchy/ajax/getOrderedAddressHierarchyLevels.form": "AddressHierarchyLevels",
-        "/openmrs/ws/rest/v1/bahmnicore/sql/globalproperty?property=mrs.genders": "Genders",
-        "/openmrs/ws/rest/v1/bahmnicore/sql/globalproperty?property=bahmni.encountersession.duration": "encounterSessionDuration",
-        "/openmrs/ws/rest/v1/bahmnicore/sql/globalproperty?property=bahmni.relationshipTypeMap": "RelationshipTypeMap",
+        "/openmrs/ws/rest/v1/bahmni/app/setting?module=commons&property=mrs.genders": "Genders",
+        "/openmrs/ws/rest/v1/bahmni/app/setting?module=core&property=bahmni.encountersession.duration": "encounterSessionDuration",
+        "/openmrs/ws/rest/v1/bahmni/app/setting?module=core&property=bahmni.relationshipTypeMap": "RelationshipTypeMap",
         "/openmrs/ws/rest/v1/bahmnicore/config/bahmniencounter?callerContext=REGISTRATION_CONCEPTS": "RegistrationConcepts",
         "/openmrs/ws/rest/v1/relationshiptype?v=custom:(aIsToB,bIsToA,uuid)": "RelationshipType",
         "/openmrs/ws/rest/v1/personattributetype?v=custom:(uuid,name,sortWeight,description,format,concept)": "PersonAttributeType",
@@ -71,11 +76,11 @@ Bahmni.Common = Bahmni.Common || {};
         "/openmrs/ws/rest/v1/concept?s=byFullySpecifiedName&name=All_Tests_and_Panels&v=custom:(uuid,name:(uuid,name),setMembers:(uuid,name:(uuid,name)))": "AllTestsAndPanelsConcept",
         "/openmrs/ws/rest/v1/concept?s=byFullySpecifiedName&name=Dosage+Frequency&v=custom:(uuid,name,answers)": "DosageFrequencyConfig",
         "/openmrs/ws/rest/v1/concept?s=byFullySpecifiedName&name=Dosage+Instructions&v=custom:(uuid,name,answers)": "DosageInstructionConfig",
-        "/openmrs/ws/rest/v1/bahmnicore/sql/globalproperty?property=bahmni.encounterType.default": "DefaultEncounterType",
+        "/openmrs/ws/rest/v1/bahmni/app/setting?module=core&property=bahmni.encounterType.default": "DefaultEncounterType",
         "/openmrs/ws/rest/v1/concept?s=byFullySpecifiedName&name=Stopped+Order+Reason&v=custom:(uuid,name,answers)": "StoppedOrderReasonConfig",
         "/openmrs/ws/rest/v1/ordertype": "OrderType",
         "/openmrs/ws/rest/v1/bahmnicore/config/drugOrders": "DrugOrderConfig",
-        "/openmrs/ws/rest/v1/bahmnicore/sql/globalproperty?property=drugOrder.drugOther": "NonCodedDrugConcept"
+        "/openmrs/ws/rest/v1/bahmni/app/setting?module=core&property=drugOrder.drugOther": "NonCodedDrugConcept"
     };
 
     authenticatedReferenceDataMap["/openmrs/ws/rest/v1/entitymapping?mappingType=location_encountertype&s=byEntityAndMappingType&entityUuid=" + (localStorage.getItem("LoginInformation") ? JSON.parse(localStorage.getItem("LoginInformation")).currentLocation.uuid : "")] = "LoginLocationToEncounterTypeMapping";
@@ -212,7 +217,7 @@ Bahmni.Common = Bahmni.Common || {};
         deleteVisitsPrivilege: 'Delete Visits',
         grantProviderAccess: "app:clinical:grantProviderAccess",
         grantProviderAccessDataCookieName: "app:clinical:grantProviderAccessData",
-        globalPropertyUrl: BAHMNI_CORE + "/sql/globalproperty",
+        appSettingsUrl: BAHMNI_COMMONS + "/app/setting",
         passwordPolicyUrl: BAHMNI_CORE + "/globalProperty/passwordPolicyProperties",
         fulfillmentConfiguration: "fulfillment",
         fulfillmentFormSuffix: " Fulfillment Form",

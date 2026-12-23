@@ -27,6 +27,28 @@ angular.module('bahmni.common.offline')
 
                     var deferred = $q.defer();
 
+                    // The module-scoped settings endpoint returns an array of
+                    // {property, value} entries. The reference-data map encodes the
+                    // wanted property in the URL so the value can be stored under the
+                    // historical reference-data key.
+                    var extractSettingsValue = function (url, data) {
+                        if (url.indexOf('/bahmni/app/setting') === -1) {
+                            return data;
+                        }
+                        var match = /[?&]property=([^&]+)/.exec(url);
+                        if (!match) {
+                            return data;
+                        }
+                        var property = decodeURIComponent(match[1]);
+                        var settings = data || [];
+                        for (var i = 0; i < settings.length; i++) {
+                            if (settings[i] && settings[i].property === property) {
+                                return settings[i].value;
+                            }
+                        }
+                        return undefined;
+                    };
+
                     var readReferenceData = function (requests, index) {
                         if (requests.length == index) {
                             deferred.resolve(1);
@@ -47,7 +69,7 @@ angular.module('bahmni.common.offline')
                                 },
                                 withCredentials: true
                             };
-                            if (referenceData == 'LocaleList' || referenceData == 'DefaultEncounterType' || referenceData == "NonCodedDrugConcept") {
+                            if (url.indexOf('/bahmni/app/setting') === -1 && (referenceData == 'LocaleList' || referenceData == 'DefaultEncounterType' || referenceData == "NonCodedDrugConcept")) {
                                 req.headers.Accept = 'text/plain';
                             }
                             return req;
@@ -55,7 +77,7 @@ angular.module('bahmni.common.offline')
                             return $http(req).then(function (response) {
                                 if (response.status == 200) {
                                     var eTag = response.headers().etag;
-                                    return offlineDbService.insertReferenceData(referenceData, response.data, eTag).then(function () {
+                                    return offlineDbService.insertReferenceData(referenceData, extractSettingsValue(req.url, response.data), eTag).then(function () {
                                         return readReferenceData(requests, ++index);
                                     });
                                 }
